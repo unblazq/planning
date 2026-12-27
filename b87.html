@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma page</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+  html { overflow-y: scroll; }
+  body { margin: 0; padding: 5rem 1.5rem 2rem; background: #fff; color: #000; line-height: 1.6; }
+  body, dialog, input, button { font-family: "Rubik", sans-serif; }
+  body, input, button { font-size: 1.125rem; }
+  h1 { font-weight: 800; font-size: 2.5rem; }
+  main { max-width: 40rem; margin: 0 auto; }
+  main, #compte { visibility: hidden; animation: apparaitre 0s 2s forwards; }
+  #barre { position: fixed; top: 0; left: 0; height: 5px; width: 0; background: #000;
+    animation: remplir 2s ease-in-out forwards, disparaitre .3s 2s forwards; }
+  @keyframes remplir { to { width: 100%; } }
+  @keyframes disparaitre { to { opacity: 0; } }
+  @keyframes apparaitre { to { visibility: visible; } }
+  #compte { position: fixed; top: 1rem; right: 1rem; width: 48px; height: 48px; padding: 0;
+    border: 2px solid #000; border-radius: 50%; background: #fff; cursor: pointer; overflow: hidden; }
+  #compte img { width: 100%; height: 100%; object-fit: cover; }
+  dialog { width: min(280px, 80vw); border: 1px solid #000; border-radius: 16px; padding: 2rem; }
+  dialog::backdrop { background: transparent; }
+  dialog h2 { margin: 0 0 1.5rem; font-size: 1.25rem; font-weight: 500; }
+  label { display: block; margin-bottom: 1.5rem; font-size: .9rem; color: #666; }
+  input { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; }
+  input[type="text"] { padding: .4rem 0; border: 0; border-bottom: 1px solid #ddd; outline: 0; color: #000; }
+  input[type="text"]:focus { border-bottom-color: #000; }
+  input[type="file"] { font-size: .85rem; }
+  input::file-selector-button { font: inherit; margin-right: .5rem; padding: .3rem .7rem; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; }
+  .bouton { width: 100%; padding: .6rem; border: 0; border-radius: 8px; background: #000; color: #fff; cursor: pointer; }
+  .bouton.clair { margin-top: .5rem; background: none; color: #888; }
+  .ico { width: 18px; height: 18px; vertical-align: -3px; margin-right: .5rem; }
+  .mois { display: flex; align-items: center; justify-content: space-between; }
+  .mois h2 { font-size: 1.2rem; font-weight: 500; }
+  .ajouter, .retirer { border: 0; background: none; cursor: pointer; color: #000; }
+  .jour { display: flex; gap: 1rem; padding: .8rem 0; border-top: 1px solid #eee; }
+  .date { width: 4.5rem; font-weight: 500; text-transform: capitalize; }
+  .noms { flex: 1; }
+  .noms small { color: #777; margin-left: .5rem; }
+  .ajouter { padding: 0; font-size: .9rem; text-decoration: underline; }
+  main { max-width: 70rem; }
+  #planning { display: grid; grid-template-columns: repeat(7, minmax(8rem, 1fr)); gap: .5rem; overflow-x: auto; }
+  .jour { display: block; min-height: 14rem; padding: .8rem; border: 1px solid #eee; border-radius: 10px; }
+  .jour.auj { background: #eee; border-color: #ddd; }
+  .date { width: auto; margin-bottom: .8rem; }
+  .noms > div { margin-bottom: .6rem; }
+  .noms small { display: block; margin: 0; font-size: .75rem; }
+  select, input[type="time"] { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; padding: .4rem; font: inherit; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #000; }
+  .ajouter { display: block; width: 100%; padding: .8rem .4rem; border: 1px dashed #bbb; border-radius: 14px; font-size: .85rem; text-decoration: none; }
+  .plus { display: block; font-size: 1.5rem; line-height: 1; margin-bottom: .2rem; }
+  .retirer { padding: 0; font-size: .75rem; text-decoration: underline; }
+  .mois h2 { font-size: 1.5rem; font-weight: 800; }
+  #planning { gap: .6rem; padding-bottom: .5rem; }
+  .jour { border: 0; border-radius: 18px; background: #fafafa; padding: .6rem; }
+  .jour.auj { background: #e9e9eb; }
+  .date { text-align: center; font-weight: 800; }
+  .noms > div.carte { background: var(--c); border-radius: 12px; padding: .6rem .7rem; font-size: .9rem; line-height: 1.4; }
+  .carte small { color: #555; font-size: .65rem; margin-top: .3rem; }
+  .ajouter { background: #fff; border: 1px solid #e5e5e5; }
+  .choix { display: block; margin-bottom: .5rem; color: #000; }
+  .choix input { position: absolute; opacity: 0; width: 1px; }
+  .choix span { display: block; padding: .6rem .8rem; border: 1px solid #ddd; border-radius: 10px; cursor: pointer; }
+  .choix input:checked + span { border-color: #000; background: #000; color: #fff; }
+  .choix input:focus-visible + span { outline: 2px solid #000; outline-offset: 2px; }
+  .jour.weekend { grid-column: span 2; }
+  .noms > div.carte { position: relative; padding-right: 2rem; }
+  .info { position: absolute; top: .4rem; right: .4rem; width: 20px; height: 20px; padding: 0; border: 1px solid #000; border-radius: 50%; background: none; color: #000; font: italic 700 .75rem Georgia, serif; cursor: pointer; }
+  #auteur { white-space: pre-line; font-size: .8rem; color: #666; }
+  h1 { font-weight: 500; font-size: 1.8rem; }
+  h2, .mois h2, .date { font-weight: 500; }
+  .mois h2 { font-size: 1.1rem; }
+  strong, .choix b { font-weight: 500; }
+  .info { display: grid; place-items: center; width: 24px; height: 24px; border: 0; color: #555; }
+  .info:hover { color: #000; }
+  @media (max-width: 700px) {
+    body { padding: calc(4.5rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+    h1 { font-size: 1.5rem; margin-top: 0; }
+    #compte { top: calc(.8rem + env(safe-area-inset-top)); }
+    #barre { top: env(safe-area-inset-top); }
+    #planning { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+    .jour, .jour.weekend { grid-column: auto; min-height: 0; padding: .8rem; }
+    .date { text-align: left; }
+    .ajouter { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem; }
+    .plus { margin: 0; }
+    .noms > div.carte { padding-right: 3rem; font-size: 1rem; }
+    .info { width: 44px; height: 44px; top: 0; right: 0; }
+    dialog { width: calc(100vw - 2rem); box-sizing: border-box; max-height: 85dvh; padding: 1.5rem; }
+    select, input[type="text"], input[type="time"] { font-size: 16px; min-height: 44px; }
+    .bouton, .choix span { min-height: 44px; box-sizing: border-box; }
+  }
+  h1 { margin-bottom: 0; line-height: 1.2; }
+  .mois h2 { margin: .2rem 0 1rem; color: #666; }
+  .champ { margin-bottom: 1.5rem; font-size: .9rem; color: #666; }
+  .menu { margin-top: .3rem; font-size: 1rem; color: #000; }
+  .menu summary { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 .8rem; border: 1px solid #e5e5e5; border-radius: 12px; cursor: pointer; list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border: solid #666; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .menu[open] summary::after { transform: rotate(225deg); }
+  .menu > div { margin-top: .4rem; padding: .3rem; border: 1px solid #e5e5e5; border-radius: 12px; }
+  .menu button { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 40px; padding: 0 .5rem; border: 0; border-radius: 8px; background: none; color: #000; cursor: pointer; font-size: 1rem; }
+  .menu button:hover { background: #f4f4f4; }
+  .menu i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  select[hidden] { display: none; }
+  .heures { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1.5rem; }
+  .heures[hidden] { display: none; }
+  .heures label { min-width: 0; margin: 0; padding: .5rem .6rem; background: #f5f5f6; border-radius: 12px; text-align: center; font-size: .8rem; }
+  .heures input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; text-align: center; font-size: 1.4rem; min-height: 40px; }
+  .heures input::-webkit-calendar-picker-indicator { display: none; }
+  .heures input::-webkit-date-and-time-value { text-align: center; }
+  .heures label:focus-within { box-shadow: inset 0 0 0 1.5px #000; }
+  .menu { position: relative; }
+  .menu > div { position: absolute; top: 100%; left: 0; right: 0; z-index: 5; max-height: 220px; overflow-y: auto; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+<div id="barre"></div>
+
+<button id="compte" aria-label="Mon compte">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>
+  </svg>
+</button>
+
+<main>
+  <h1 id="titre">Bienvenue</h1>
+  <div class="mois"><h2 id="nomSemaine"></h2></div>
+  <div id="planning"></div>
+</main>
+
+<dialog id="fenetre">
+  <h2>Mon compte</h2>
+  <form id="formulaire">
+    <label><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Prénom <input type="text" id="prenom" required maxlength="30"></label>
+    <label><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo <input type="file" id="photo" accept="image/*"></label>
+    <button class="bouton" type="submit"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Enregistrer</button>
+    <button class="bouton clair" type="button" id="fermer">Fermer</button>
+  </form>
+</dialog>
+
+<dialog id="popup">
+  <h2>Ajouter un éducateur</h2>
+  <form id="ajout">
+    <div class="champ">Éducateur
+      <select id="educ" hidden>
+        <option value="">Choisir…</option>
+        <option>Marrion 1</option>
+        <option>Marrion 2</option>
+        <option>Noura</option>
+        <option>Khalid</option>
+        <option>Johanna</option>
+        <option>Abdouramane</option>
+      </select>
+    </div>
+    <p id="infoWeekend" hidden>Tout le week-end, de 10h à 22h</p>
+    <div id="horaires">
+      <label class="choix"><input type="radio" name="horaire" value="07:15-14:15" required><span><b>Matin</b> 7h15 à 14h15</span></label>
+      <label class="choix"><input type="radio" name="horaire" value="14:00-20:00" ><span><b>Après-midi</b> 14h à 20h</span></label>
+      <label class="choix"><input type="radio" name="horaire" value="14:00-22:00" ><span><b>Soirée</b> 14h à 22h</span></label>
+      <label class="choix"><input type="radio" name="horaire" value="autre" ><span><b>Autre</b> horaire libre</span></label>
+    </div>
+    <div id="libre" class="heures" hidden>
+      <label>De <input type="time" id="debut"></label>
+      <label>À <input type="time" id="fin"></label>
+    </div>
+    <button class="bouton" type="submit">Ajouter</button>
+    <button class="bouton clair" type="button" id="annuler">Annuler</button>
+  </form>
+</dialog>
+
+<dialog id="details">
+  <h2>Détails de l'horaire</h2>
+  <form id="modif">
+    <div class="champ">Éducateur
+      <select id="mEduc" hidden>
+        <option>Marrion 1</option>
+        <option>Marrion 2</option>
+        <option>Noura</option>
+        <option>Khalid</option>
+        <option>Johanna</option>
+        <option>Abdouramane</option>
+      </select>
+    </div>
+    <div class="heures">
+      <label>De <input type="time" id="mDebut" required></label>
+    <label>À <input type="time" id="mFin" required></label>
+    </div>
+    <p id="auteur"></p>
+    <button class="bouton" type="submit">Enregistrer</button>
+    <button class="bouton clair" type="button" id="supprimer">Supprimer</button>
+    <button class="bouton clair" type="button" id="retour">Fermer</button>
+  </form>
+</dialog>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let compte = {};
+  try { compte = JSON.parse(localStorage.getItem("compte")) || {}; } catch (e) {}
+
+  function afficher() {
+    if (compte.prenom) $("titre").textContent = "Bienvenue " + compte.prenom;
+    if (compte.photo) {
+      const img = new Image();
+      img.src = compte.photo;
+      img.alt = "Ma photo";
+      $("compte").replaceChildren(img);
+    }
+  }
+
+  // réduit la photo pour qu'elle tienne dans la mémoire du navigateur
+  async function reduire(fichier) {
+    const image = await createImageBitmap(fichier);
+    const cote = Math.min(image.width, image.height);
+    const toile = document.createElement("canvas");
+    toile.width = toile.height = 200;
+    toile.getContext("2d").drawImage(image,
+      (image.width - cote) / 2, (image.height - cote) / 2, cote, cote, 0, 0, 200, 200);
+    return toile.toDataURL("image/jpeg", 0.85);
+  }
+
+  let jourChoisi, weekendChoisi;
+  function majLibre() {
+    const autre = $("ajout").elements.horaire.value === "autre";
+    $("libre").hidden = !autre;
+    $("debut").required = $("fin").required = autre;
+  }
+  $("ajout").onchange = majLibre;
+  $("annuler").onclick = () => $("popup").close();
+  $("ajout").onsubmit = e => {
+    e.preventDefault();
+    if (!$("educ").value) { setTimeout(() => menus[0].menu.open = true); return; }
+    const choisi = weekendChoisi ? "10:00-22:00" : $("ajout").elements.horaire.value;
+    const [debut, fin] = choisi === "autre" ? [$("debut").value, $("fin").value] : choisi.split("-");
+    planning[jourChoisi] = [...(planning[jourChoisi] || []).filter(x => x.educ),
+      { educ: $("educ").value, debut: debut, fin: fin,
+        nom: compte.prenom, heure: new Date().toLocaleString("fr-FR") }];
+    $("popup").close();
+    enregistrer();
+  };
+
+  $("compte").onclick = () => {
+    $("prenom").value = compte.prenom || "";
+    $("photo").required = !compte.photo;
+    $("fenetre").showModal();
+  };
+  $("fermer").onclick = () => $("fenetre").close();
+
+  $("formulaire").onsubmit = async e => {
+    e.preventDefault();
+    compte.prenom = $("prenom").value.trim();
+    const fichier = $("photo").files[0];
+    if (fichier) compte.photo = await reduire(fichier);
+    try { localStorage.setItem("compte", JSON.stringify(compte)); } catch (e) {}
+    afficher();
+    dessiner();
+    $("fenetre").close();
+  };
+
+  afficher();
+
+  // Planning de la semaine, 4 personnes maximum par jour
+  let planning = {};
+  try { planning = JSON.parse(localStorage.getItem("planning")) || {}; } catch (e) {}
+  // lundi de la semaine en cours
+  function lundi() {
+    const d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return d;
+  }
+
+  const couleurs = {
+    "Marrion 1": "#ffd9d2", "Marrion 2": "#ffe8b8", "Noura": "#d6efd2",
+    "Khalid": "#d3e6fb", "Johanna": "#e8dcfa", "Abdouramane": "#c9eeea"
+  };
+
+  let ouvert;
+  function ouvrirInfo(entree, liste, i, cle) {
+    ouvert = { entree, liste, i, cle };
+    $("mEduc").value = entree.educ;
+    menus[1].rafraichir();
+    $("mDebut").value = entree.debut;
+    $("mFin").value = entree.fin;
+    let texte = "Mis en place par " + entree.nom + " le " + entree.heure;
+    if (entree.modif) texte += "\nModifié par " + entree.modif;
+    $("auteur").textContent = texte;
+    $("details").showModal();
+  }
+  $("retour").onclick = () => $("details").close();
+  $("modif").onsubmit = e => {
+    e.preventDefault();
+    if (!compte.prenom || !compte.photo) { $("details").close(); return $("compte").click(); }
+    Object.assign(ouvert.entree, { educ: $("mEduc").value, debut: $("mDebut").value, fin: $("mFin").value,
+      modif: compte.prenom + " le " + new Date().toLocaleString("fr-FR") });
+    planning[ouvert.cle] = ouvert.liste;
+    $("details").close();
+    enregistrer();
+  };
+  $("supprimer").onclick = () => {
+    if (!compte.prenom || !compte.photo) { $("details").close(); return $("compte").click(); }
+    ouvert.liste.splice(ouvert.i, 1);
+    planning[ouvert.cle] = ouvert.liste;
+    $("details").close();
+    enregistrer();
+  };
+
+  // menu déroulant sur mesure, construit à partir de la liste d'origine
+  const menus = ["educ", "mEduc"].map(id => {
+    const select = $(id);
+    const menu = document.createElement("details");
+    menu.className = "menu";
+    const titre = document.createElement("summary");
+    const liste = document.createElement("div");
+    menu.append(titre, liste);
+    select.after(menu);
+    const pastille = nom => {
+      const point = document.createElement("i");
+      point.style.background = couleurs[nom] || "#ddd";
+      return point;
+    };
+    const rafraichir = () => {
+      titre.replaceChildren(pastille(select.value), select.value || "Choisir…");
+      menu.open = false;
+    };
+    [...select.options].filter(o => o.value).forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.append(pastille(o.value), o.value);
+      b.onclick = () => { select.value = o.value; rafraichir(); };
+      liste.append(b);
+    });
+    rafraichir();
+    return { menu, rafraichir };
+  });
+
+  // un clic en dehors referme le menu
+  document.addEventListener("click", e => {
+    menus.forEach(({ menu }) => { if (!menu.contains(e.target)) menu.open = false; });
+  });
+
+  function element(type, classe, texte) {
+    const el = document.createElement(type);
+    el.className = classe;
+    if (texte) el.textContent = texte;
+    return el;
+  }
+
+  function enregistrer() {
+    try { localStorage.setItem("planning", JSON.stringify(planning)); } catch (e) {}
+    dessiner();
+  }
+
+  function dessiner() {
+    const debut = lundi();
+    const fin = new Date(debut);
+    fin.setDate(fin.getDate() + 6);
+    const court = d => d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+    $("nomSemaine").textContent = "Semaine du " + court(debut) + " au " + court(fin);
+    $("planning").replaceChildren();
+    for (let i = 0; i < 6; i++) {
+      const weekend = i === 5;
+      const maximum = weekend ? 1 : 4;
+      const jour = new Date(debut);
+      jour.setDate(debut.getDate() + i);
+      const cle = jour.getFullYear() + "-" + (jour.getMonth() + 1) + "-" + jour.getDate();
+      const liste = planning[cle] || [];
+      const ligne = element("div", jour.toDateString() === new Date().toDateString() ? "jour auj" : "jour");
+      const noms = element("div", "noms");
+      ligne.append(element("div", "date", jour.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" })), noms);
+
+      if (weekend) {
+        const dimanche = new Date(jour);
+        dimanche.setDate(jour.getDate() + 1);
+        const nomJour = d => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric" });
+        ligne.classList.add("weekend");
+        ligne.classList.toggle("auj", [jour, dimanche].some(d => d.toDateString() === new Date().toDateString()));
+        ligne.firstChild.textContent = nomJour(jour) + " et " + nomJour(dimanche);
+      }
+
+      liste.forEach((entree, i) => {
+        if (!entree.educ) return;
+        const p = element("div", "carte");
+        p.style.setProperty("--c", couleurs[entree.educ] || "#eee");
+        p.append(element("strong", "", entree.educ),
+          element("div", "", (entree.debut + " – " + entree.fin).replace(/:/g, "h")));
+        const info = element("button", "info");
+        info.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
+        info.setAttribute("aria-label", "Détails et modification");
+        info.onclick = () => ouvrirInfo(entree, liste, i, cle);
+        p.append(info);
+        noms.append(p);
+      });
+
+      if (liste.filter(e => e.educ).length < maximum) {
+        const plus = element("button", "ajouter");
+        plus.append(element("span", "plus", "+"), "Ajouter un éducateur");
+        plus.onclick = () => {
+          if (!compte.prenom || !compte.photo) return $("compte").click();
+          jourChoisi = cle;
+          weekendChoisi = weekend;
+          $("ajout").reset();
+          menus[0].rafraichir();
+          $("horaires").hidden = weekend;
+          $("infoWeekend").hidden = !weekend;
+          $("ajout").querySelector('[name="horaire"]').required = !weekend;
+          majLibre();
+          $("popup").showModal();
+        };
+        noms.append(plus);
+      }
+      $("planning").append(ligne);
+    }
+  }
+
+    dessiner();
+</script>
+</body>
+</html>
